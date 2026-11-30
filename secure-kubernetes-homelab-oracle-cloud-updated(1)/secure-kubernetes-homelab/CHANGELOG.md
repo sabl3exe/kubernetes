@@ -1,5 +1,14 @@
 # Change log
 
+## 2026-11-30 — Automate Ubuntu unattended upgrades with Ansible
+
+- Deployed `ansible/playbooks/harden-updates.yaml` to the OCI-hosted Ubuntu system over existing Ansible inventory and SSH access.
+- Confirmed `unattended-upgrades` already installed, daily upgrade configuration already present, and both APT systemd timers enabled and active.
+- Added `Unattended-Upgrade::Automatic-Reboot "false";` through an Ansible-managed APT configuration drop-in to avoid unscheduled host reboots.
+- Successful play recap: `ok=4 changed=1 unreachable=0 failed=0`; changed task was the no-auto-reboot configuration.
+- Documented [patch-management methodology and observations](docs/05-security/ubuntu-automatic-updates.md), linked the playbook and recorded [sanitized terminal evidence](ansible/evidence/2026-11-30-auto-updates-execution.txt).
+- This verifies update automation settings, not the installation status of every pending security patch.
+
 ## 2026-11-20 — Automate OpenSSH authentication hardening with Ansible
 
 - Established Ansible management from the Ubuntu laptop using an INI inventory and SSH transport over Tailscale; inventory parsing and `ansible.builtin.ping` succeeded.

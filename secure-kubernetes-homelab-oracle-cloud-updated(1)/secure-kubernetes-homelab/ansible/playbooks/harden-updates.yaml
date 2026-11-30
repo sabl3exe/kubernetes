@@ -1,0 +1,43 @@
+---
+- name: Configure Ubuntu Automatic Updates
+  hosts: webservers
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Ensure unattended-upgrades is installed
+      ansible.builtin.apt:
+        name: unattended-upgrades
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Enable daily automatic updates
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+
+    - name: Prevent automatic server reboots
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/99-k3s-no-auto-reboot
+        content: |
+          Unattended-Upgrade::Automatic-Reboot "false";
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+
+    - name: Enable APT update timers
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - apt-daily.timer
+        - apt-daily-upgrade.timer

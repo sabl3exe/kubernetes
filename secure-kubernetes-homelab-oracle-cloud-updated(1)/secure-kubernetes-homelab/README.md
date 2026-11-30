@@ -2,10 +2,11 @@
 
 Hands-on infrastructure lab deployed on Oracle Cloud Infrastructure (OCI), using Tailscale for private access, K3s for Kubernetes orchestration, Traefik for ingress routing, and NGINX as a web workload. The focus is **deploying fundamental infrastructure and applying basic, demonstrable hardening measures**, with documented configuration and verification.
 
-> **Current documented state (2026-11-20):** Phase 6 private HTTPS deployed: Let's Encrypt certificate from Tailscale → Kubernetes TLS Secret → Traefik HTTPS Ingress → NGINX. After clearing a stale Tailscale Serve proxy, a distinct Windows tailnet client successfully connected via HTTPS; its browser displayed **Connection Is Encrypted** and Windows cURL returned **HTTP/1.1 200 OK**.
+> **Current documented state (2026-11-30):** Phase 6 private HTTPS deployed: Let's Encrypt certificate from Tailscale → Kubernetes TLS Secret → Traefik HTTPS Ingress → NGINX. After clearing a stale Tailscale Serve proxy, a distinct Windows tailnet client successfully connected via HTTPS; its browser displayed **Connection Is Encrypted** and Windows cURL returned **HTTP/1.1 200 OK**.
 
 ## Verified foundational security measures
 
+- Automated Ubuntu unattended-upgrade configuration and APT timer enablement with Ansible; prevented unattended OS reboots on the single-node K3s host. [Patch-management record](docs/05-security/ubuntu-automatic-updates.md).
 - Automated four OpenSSH authentication controls using an Ansible playbook; the configuration update, syntax-check handler, SSH reload, and fresh non-root SSH login succeeded. [Ansible SSH hardening](ansible/README.md).
 - Disabled unused Ubuntu `rpcbind.socket` and `rpcbind.service` after inspecting systemd dependencies, NFS mounts, and registered RPC programs; confirmed no TCP/UDP port 111 listeners remained. [Host hardening record](docs/05-security/ubuntu-rpcbind-hardening.md).
 - Disabled direct root SSH login using an OpenSSH configuration drop-in; verified `permitrootlogin no` and a successful fresh non-root SSH connection. [Ubuntu SSH hardening](docs/05-security/ubuntu-ssh-hardening.md).
@@ -52,10 +53,12 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 | **Ubuntu SSH hardening** | **Direct root SSH login disabled and verified** | Effective OpenSSH setting `permitrootlogin no`; new non-root SSH login succeeded; [record](docs/05-security/ubuntu-ssh-hardening.md) |
 | **Ubuntu rpcbind hardening** | **Service disabled; port closure verified** | `rpcbind.service` and `rpcbind.socket` inactive/disabled; `ss` confirms no TCP/UDP 111 listeners; [record](docs/05-security/ubuntu-rpcbind-hardening.md) |
 | **Ansible-managed SSH hardening** | **Deployed and remote login verified** | Four OpenSSH authentication settings applied; validation/reload handlers ran; new SSH session succeeded; [automation record](ansible/README.md) |
+| **Ansible unattended-upgrades hardening** | **Applied successfully** | Daily updates and timers configured; unattended reboot prevention changed; recap `ok=4 changed=1 failed=0`; [record](docs/05-security/ubuntu-automatic-updates.md) |
 
 ## Ansible automation
 
 - [SSH authentication hardening playbook](ansible/playbooks/harden-ssh.yml)
+- [Ubuntu unattended-upgrades playbook](ansible/playbooks/harden-updates.yaml)
 - [Sanitized inventory template](ansible/inventory.example.ini)
 - [Deployment rationale and evidence](ansible/README.md)
 
@@ -72,6 +75,7 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 - [Tailscale Zero Trust access-control hardening and validation](docs/01-tailscale/access-control-hardening.md)
 - [Ubuntu SSH authentication hardening and evidence](docs/05-security/ubuntu-ssh-hardening.md)
 - [Ansible SSH automation implementation](ansible/README.md)
+- [Ubuntu automatic updates Ansible deployment](docs/05-security/ubuntu-automatic-updates.md)
 - [Ubuntu rpcbind service hardening and redacted evidence](docs/05-security/ubuntu-rpcbind-hardening.md)
 - [OCI network history and troubleshooting](docs/02-oracle-cloud/networking.md)
 - [OCI SSH troubleshooting](docs/02-oracle-cloud/ssh-and-troubleshooting.md)

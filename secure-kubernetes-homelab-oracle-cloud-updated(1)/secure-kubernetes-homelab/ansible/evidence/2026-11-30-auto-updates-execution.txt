@@ -1,0 +1,26 @@
+# Sanitized transcription of Ansible execution evidence
+# Source: user-provided Ubuntu control-node terminal screenshot, 2026-11-30
+# Host alias and terminal prompt omitted. No identifying addresses or secrets.
+# This is a transcription, not a raw shell log.
+
+$ ansible-playbook -i inventory.ini harden-updates.yaml --syntax-check
+playbook: harden-updates.yaml
+
+$ ansible-playbook -i inventory.ini harden-updates.yaml
+PLAY [Configure Ubuntu Automatic Updates]
+
+TASK [Ensure unattended-upgrades is installed]
+ok: [<WEB_SERVER>]
+
+TASK [Enable daily automatic updates]
+ok: [<WEB_SERVER>]
+
+TASK [Prevent automatic server reboots]
+changed: [<WEB_SERVER>]
+
+TASK [Enable APT update timers]
+ok: [<WEB_SERVER>] => (item=apt-daily.timer)
+ok: [<WEB_SERVER>] => (item=apt-daily-upgrade.timer)
+
+PLAY RECAP
+<WEB_SERVER> : ok=4 changed=1 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0
