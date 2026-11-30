@@ -1,0 +1,36 @@
+# Sanitized evidence transcribed from operator screenshots, 2026-11-30
+# Usernames, shell prompt identities, host aliases, and IPs omitted.
+# Not a raw terminal log. The original screenshots were not committed.
+
+$ ansible-playbook -i inventory.ini harden-auditd.yaml --syntax-check
+playbook: harden-auditd.yaml
+
+$ ansible-playbook -i inventory.ini harden-auditd.yaml
+PLAY [Configure Ubuntu Security Auditing]
+TASK [Install auditd]
+changed: [<MANAGED_SERVER>]
+TASK [Enable and start auditd]
+ok: [<MANAGED_SERVER>]
+TASK [Configure security audit rules]
+changed: [<MANAGED_SERVER>]
+RUNNING HANDLER [Load audit rules]
+changed: [<MANAGED_SERVER>]
+
+PLAY RECAP
+<MANAGED_SERVER> : ok=4 changed=3 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0
+
+$ sudo grep -E '^(max_log_file|max_log_file_action|num_logs|space_left_action|admin_space_left_action)' /etc/audit/auditd.conf
+max_log_file = 8
+num_logs = 5
+max_log_file_action = ROTATE
+space_left_action = SYSLOG
+admin_space_left_action = SUSPEND
+
+$ sudo auditctl -l
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/sudoers -p wa -k privilege_changes
+-w /etc/sudoers.d/ -p wa -k privilege_changes
+-w /etc/ssh/sshd_config -p wa -k ssh_config
+-w /etc/ssh/sshd_config.d/ -p wa -k ssh_config

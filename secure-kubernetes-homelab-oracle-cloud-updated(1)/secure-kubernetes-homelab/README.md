@@ -6,6 +6,7 @@ Hands-on infrastructure lab deployed on Oracle Cloud Infrastructure (OCI), using
 
 ## Verified foundational security measures
 
+- Installed and enabled Linux auditd with Ansible; confirmed seven security-focused file/directory watch rules loaded in the kernel and inspected local log-rotation settings. [Auditd hardening record](docs/05-security/ubuntu-auditd-hardening.md).
 - Automated Ubuntu unattended-upgrade configuration and APT timer enablement with Ansible; prevented unattended OS reboots on the single-node K3s host. [Patch-management record](docs/05-security/ubuntu-automatic-updates.md).
 - Automated four OpenSSH authentication controls using an Ansible playbook; the configuration update, syntax-check handler, SSH reload, and fresh non-root SSH login succeeded. [Ansible SSH hardening](ansible/README.md).
 - Disabled unused Ubuntu `rpcbind.socket` and `rpcbind.service` after inspecting systemd dependencies, NFS mounts, and registered RPC programs; confirmed no TCP/UDP port 111 listeners remained. [Host hardening record](docs/05-security/ubuntu-rpcbind-hardening.md).
@@ -54,11 +55,13 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 | **Ubuntu rpcbind hardening** | **Service disabled; port closure verified** | `rpcbind.service` and `rpcbind.socket` inactive/disabled; `ss` confirms no TCP/UDP 111 listeners; [record](docs/05-security/ubuntu-rpcbind-hardening.md) |
 | **Ansible-managed SSH hardening** | **Deployed and remote login verified** | Four OpenSSH authentication settings applied; validation/reload handlers ran; new SSH session succeeded; [automation record](ansible/README.md) |
 | **Ansible unattended-upgrades hardening** | **Applied successfully** | Daily updates and timers configured; unattended reboot prevention changed; recap `ok=4 changed=1 failed=0`; [record](docs/05-security/ubuntu-automatic-updates.md) |
+| **Ansible auditd host auditing** | **Rules installed and active** | auditd deployed; seven active kernel watch rules; log rotation reviewed; [record](docs/05-security/ubuntu-auditd-hardening.md) |
 
 ## Ansible automation
 
 - [SSH authentication hardening playbook](ansible/playbooks/harden-ssh.yml)
 - [Ubuntu unattended-upgrades playbook](ansible/playbooks/harden-updates.yaml)
+- [Host auditd hardening playbook](ansible/playbooks/harden-auditd.yaml)
 - [Sanitized inventory template](ansible/inventory.example.ini)
 - [Deployment rationale and evidence](ansible/README.md)
 
@@ -76,6 +79,7 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 - [Ubuntu SSH authentication hardening and evidence](docs/05-security/ubuntu-ssh-hardening.md)
 - [Ansible SSH automation implementation](ansible/README.md)
 - [Ubuntu automatic updates Ansible deployment](docs/05-security/ubuntu-automatic-updates.md)
+- [Ubuntu auditd deployment and active-rule verification](docs/05-security/ubuntu-auditd-hardening.md)
 - [Ubuntu rpcbind service hardening and redacted evidence](docs/05-security/ubuntu-rpcbind-hardening.md)
 - [OCI network history and troubleshooting](docs/02-oracle-cloud/networking.md)
 - [OCI SSH troubleshooting](docs/02-oracle-cloud/ssh-and-troubleshooting.md)

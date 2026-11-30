@@ -1,6 +1,6 @@
 # Ansible Automation — Ubuntu Host Hardening
 
-This directory contains the initial OpenSSH hardening playbook and the later automatic-update playbook. See [Ubuntu automatic-update deployment](../docs/05-security/ubuntu-automatic-updates.md) for the patch-management milestone.
+This directory contains the OpenSSH, automatic-update, and Linux auditd host-hardening playbooks. The milestones are documented separately: [Ubuntu automatic updates](../docs/05-security/ubuntu-automatic-updates.md) and [Linux auditd auditing](../docs/05-security/ubuntu-auditd-hardening.md).
 
 ## SSH hardening — November 20, 2026
 
@@ -18,6 +18,7 @@ This playbook concerns **OpenSSH authentication**, not changes to Kubernetes, Tr
 
 - [`playbooks/harden-ssh.yml`](playbooks/harden-ssh.yml) — working playbook implementing the four observed SSH controls.
 - [`playbooks/harden-updates.yaml`](playbooks/harden-updates.yaml) — unattended-upgrades and APT timer configuration. [Deployment results](../docs/05-security/ubuntu-automatic-updates.md).
+- [`playbooks/harden-auditd.yaml`](playbooks/harden-auditd.yaml) — auditd package, service, and seven security watch rules. [Deployment results](../docs/05-security/ubuntu-auditd-hardening.md).
 - [`inventory.example.ini`](inventory.example.ini) — redacted inventory *template*, not the actual device inventory.
 - [`.gitignore`](.gitignore) — excludes private inventory and typical key files when this directory is used as a local Ansible project.
 

@@ -1,5 +1,14 @@
 # Change log
 
+## 2026-11-30 — Linux auditd deployment and rule verification through Ansible
+
+- Deployed `auditd` to the OCI Ubuntu webserver using Ansible and managed a focused security watch-rule file.
+- Confirmed Ansible completed with `ok=4 changed=3 unreachable=0 failed=0`; installation, audit rules file, and rule-loading handler changed.
+- Independently inspected `auditctl -l`, which listed all seven expected watches for account, sudo, and SSH configuration changes.
+- Reviewed existing audit log rotation settings: `max_log_file=8`, `num_logs=5`, `max_log_file_action=ROTATE`; retained current settings without changing them.
+- Published [Ansible auditd playbook](ansible/playbooks/harden-auditd.yaml), [hardening documentation](docs/05-security/ubuntu-auditd-hardening.md), and a [sanitized evidence transcript](ansible/evidence/2026-11-30-auditd-deployment.txt).
+- Kernel rules are active; generating and retrieving a controlled audit event was not part of this verification.
+
 ## 2026-11-30 — Automate Ubuntu unattended upgrades with Ansible
 
 - Deployed `ansible/playbooks/harden-updates.yaml` to the OCI-hosted Ubuntu system over existing Ansible inventory and SSH access.
