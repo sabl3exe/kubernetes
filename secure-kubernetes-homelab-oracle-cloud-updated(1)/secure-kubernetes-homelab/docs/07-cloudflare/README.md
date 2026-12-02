@@ -6,6 +6,10 @@
 **Origin:** Existing OCI Ubuntu VM, single-node K3s, Traefik Ingress, NGINX  
 **Scope:** Cloudflare application delivery and edge-level HTTP security; Tailscale administration remains private.
 
+## Independent MFA — December 2, 2026
+
+Cloudflare Independent MFA was added to the application access flow. A browser challenge, rejection of an intentionally incorrect authenticator code, successful verification and subsequent NGINX delivery were demonstrated. See [implementation and validation](independent-mfa.md).
+
 ## Executive summary
 
 Extended the original **Tailscale-only Kubernetes webserver** to support controlled web delivery through Cloudflare without intentionally exposing an OCI origin listener directly to the Internet. A named Cloudflare Tunnel connector runs on the OCI Ubuntu server and sends outbound traffic to Cloudflare. The `kube.sabl3.dev` hostname is mapped to a local HTTP origin at `http://127.0.0.1:80`.
@@ -19,7 +23,7 @@ Cloudflare Access applies an identity-based authorization policy to the publishe
 ```mermaid
 flowchart TB
     User[Internet browser] -->|HTTPS kube.sabl3.dev| Edge[Cloudflare edge / proxied DNS]
-    Edge --> Access[Cloudflare Access: identity policy]
+    Edge --> Access[Cloudflare Access: identity policy + MFA]
     Edge --> WAF[Managed & custom WAF / bot controls]
     Access -. edge security processing .-> WAF
     WAF --> Tunnel[Cloudflare Tunnel: outbound connector]
