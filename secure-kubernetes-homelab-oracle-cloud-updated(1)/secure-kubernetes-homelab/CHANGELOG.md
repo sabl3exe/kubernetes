@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-02 — Cloudflare Independent MFA enforcement
+
+- Configured organization-level authenticators and scoped enforcement to the protected application flow.
+- Established App Launcher access and enrolled an authenticator application.
+- Verified the TOTP challenge, invalid-code rejection, successful authentication and subsequent NGINX delivery.
+- Published [MFA implementation and validation](docs/07-cloudflare/independent-mfa.md) and updated the sanitized evidence register.
+
 ## 2026-12-02 — Cloudflare Access, Tunnel, and WAF application security milestone
 
 - Activated `sabl3.dev` in Cloudflare and deployed the named `sabl3-k3s-webserver` Tunnel connector on the OCI Ubuntu host; Cloudflare reported connected.
