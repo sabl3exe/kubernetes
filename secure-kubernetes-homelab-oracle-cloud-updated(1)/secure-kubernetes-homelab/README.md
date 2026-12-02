@@ -2,9 +2,11 @@
 
 Hands-on infrastructure lab deployed on Oracle Cloud Infrastructure (OCI), using Tailscale for private access, K3s for Kubernetes orchestration, Traefik for ingress routing, and NGINX as a web workload. The focus is **deploying fundamental infrastructure and applying basic, demonstrable hardening measures**, with documented configuration and verification.
 
-> **Current documented state (2026-12-02):** Existing private Tailscale administration remains in place. Public application access was added at **`kube.sabl3.dev`** via Cloudflare Access and Tunnel to Traefik → NGINX. Authentication-to-NGINX was demonstrated; a custom WAF block was attributed to its rule in Cloudflare Security Events. [Cloudflare deployment record](docs/07-cloudflare/README.md).
+> **Current documented state (2026-12-02):** Existing private Tailscale administration remains in place. Public application access was added at **`kube.sabl3.dev`** via Cloudflare Access and Tunnel to Traefik → NGINX. Email authentication and Independent MFA were validated through NGINX; a custom WAF block was attributed to its rule in Cloudflare Security Events. [Cloudflare deployment record](docs/07-cloudflare/README.md).
 
 ## Verified foundational security measures
+
+- Enforced Cloudflare Independent MFA for the tested application flow; verified incorrect-code rejection and successful authentication through NGINX. [MFA implementation and validation](docs/07-cloudflare/independent-mfa.md).
 
 - Added Cloudflare application delivery with Access authentication, an outbound Tunnel, managed WAF, and a validated custom sensitive-path block at `kube.sabl3.dev`. [Cloudflare deployment and evidence](docs/07-cloudflare/README.md).
 - Installed and enabled Linux auditd with Ansible; confirmed seven security-focused file/directory watch rules loaded in the kernel and inspected local log-rotation settings. [Auditd hardening record](docs/05-security/ubuntu-auditd-hardening.md).
@@ -23,7 +25,7 @@ Hands-on infrastructure lab deployed on Oracle Cloud Infrastructure (OCI), using
 
 ```mermaid
 flowchart LR
-  Browser[Internet browser] --> CF[Cloudflare edge: Access / WAF]
+  Browser[Internet browser] --> CF[Cloudflare edge: Access + MFA / WAF]
   CF --> Tunnel[Cloudflare Tunnel connector]
   Tunnel -->|127.0.0.1:80| Traefik[Traefik / OCI K3s]
   Admin[Approved admin devices] -->|Private Tailscale SSH| VM[OCI Ubuntu VM]
@@ -59,6 +61,7 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 | **Ansible unattended-upgrades hardening** | **Applied successfully** | Daily updates and timers configured; unattended reboot prevention changed; recap `ok=4 changed=1 failed=0`; [record](docs/05-security/ubuntu-automatic-updates.md) |
 | **Ansible auditd host auditing** | **Rules installed and active** | auditd deployed; seven active kernel watch rules; log rotation reviewed; [record](docs/05-security/ubuntu-auditd-hardening.md) |
 | **Cloudflare Access + Tunnel + WAF** | **Application delivery & WAF block verified** | `kube.sabl3.dev` authenticated to NGINX; custom `/.git/config` block attributed in Security Events; [record](docs/07-cloudflare/README.md) |
+| **Cloudflare Independent MFA** | **Positive and negative tests passed** | Invalid TOTP rejected; valid TOTP accepted; NGINX loaded; [record](docs/07-cloudflare/independent-mfa.md) |
 
 ## Ansible automation
 
@@ -84,6 +87,7 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 - [Ubuntu automatic updates Ansible deployment](docs/05-security/ubuntu-automatic-updates.md)
 - [Ubuntu auditd deployment and active-rule verification](docs/05-security/ubuntu-auditd-hardening.md)
 - [Cloudflare Access, Tunnel and WAF deployment](docs/07-cloudflare/README.md)
+- [Cloudflare Independent MFA implementation](docs/07-cloudflare/independent-mfa.md)
 - [Cloudflare validation evidence register](docs/07-cloudflare/evidence.md)
 - [Ubuntu rpcbind service hardening and redacted evidence](docs/05-security/ubuntu-rpcbind-hardening.md)
 - [OCI network history and troubleshooting](docs/02-oracle-cloud/networking.md)
