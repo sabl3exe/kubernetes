@@ -48,3 +48,15 @@ Rule: Block Sensitive Configuration Files
 **Redaction guidance for future screenshot uploads:** remove tunnel token and installation commands containing credentials, Cloudflare team subdomain, account email, Ray ID, request IP, tunnel ID, rule/ruleset UUIDs, and any other account-specific metadata. Keep rule names, statuses, timestamps (when not sensitive), tested paths and outcome visible.
 
 Do not store login cookies, Access JWTs, private keys or tunnel credentials in GitHub.
+
+## Independent MFA evidence — December 2, 2026
+
+| ID | Evidence observed | Result |
+| --- | --- | --- |
+| MFA-01 | Global settings and App Launcher configuration | Authenticator application, biometrics and security key available; global enforcement off |
+| MFA-02 | Browser authenticator challenge | Independent MFA requested |
+| MFA-03 | Intentionally incorrect code | Incorrect code rejected |
+| MFA-04 | Authentication successful screen | Valid authenticator accepted |
+| MFA-05 | NGINX welcome page following authentication | End-to-end application delivery successful |
+
+These observations are recorded as sanitized text; original images are not included in this update. No live codes, enrollment secrets or account identifiers are reproduced.
