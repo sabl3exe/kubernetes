@@ -2,10 +2,11 @@
 
 Hands-on infrastructure lab deployed on Oracle Cloud Infrastructure (OCI), using Tailscale for private access, K3s for Kubernetes orchestration, Traefik for ingress routing, and NGINX as a web workload. The focus is **deploying fundamental infrastructure and applying basic, demonstrable hardening measures**, with documented configuration and verification.
 
-> **Current documented state (2026-11-30):** Phase 6 private HTTPS deployed: Let's Encrypt certificate from Tailscale → Kubernetes TLS Secret → Traefik HTTPS Ingress → NGINX. After clearing a stale Tailscale Serve proxy, a distinct Windows tailnet client successfully connected via HTTPS; its browser displayed **Connection Is Encrypted** and Windows cURL returned **HTTP/1.1 200 OK**.
+> **Current documented state (2026-12-02):** Existing private Tailscale administration remains in place. Public application access was added at **`kube.sabl3.dev`** via Cloudflare Access and Tunnel to Traefik → NGINX. Authentication-to-NGINX was demonstrated; a custom WAF block was attributed to its rule in Cloudflare Security Events. [Cloudflare deployment record](docs/07-cloudflare/README.md).
 
 ## Verified foundational security measures
 
+- Added Cloudflare application delivery with Access authentication, an outbound Tunnel, managed WAF, and a validated custom sensitive-path block at `kube.sabl3.dev`. [Cloudflare deployment and evidence](docs/07-cloudflare/README.md).
 - Installed and enabled Linux auditd with Ansible; confirmed seven security-focused file/directory watch rules loaded in the kernel and inspected local log-rotation settings. [Auditd hardening record](docs/05-security/ubuntu-auditd-hardening.md).
 - Automated Ubuntu unattended-upgrade configuration and APT timer enablement with Ansible; prevented unattended OS reboots on the single-node K3s host. [Patch-management record](docs/05-security/ubuntu-automatic-updates.md).
 - Automated four OpenSSH authentication controls using an Ansible playbook; the configuration update, syntax-check handler, SSH reload, and fresh non-root SSH login succeeded. [Ansible SSH hardening](ansible/README.md).
@@ -22,13 +23,14 @@ Hands-on infrastructure lab deployed on Oracle Cloud Infrastructure (OCI), using
 
 ```mermaid
 flowchart LR
-  Windows[Windows tailnet client] -->|Tailscale HTTPS 443 - verified| VM[OCI Ubuntu VM / K3s]
-  VM --> Traefik[Traefik TLS termination]
-  TLS[Kubernetes TLS Secret] --> Traefik
-  Traefik -->|HTTP 80| S[NGINX ClusterIP Service]
+  Browser[Internet browser] --> CF[Cloudflare edge: Access / WAF]
+  CF --> Tunnel[Cloudflare Tunnel connector]
+  Tunnel -->|127.0.0.1:80| Traefik[Traefik / OCI K3s]
+  Admin[Approved admin devices] -->|Private Tailscale SSH| VM[OCI Ubuntu VM]
+  VM --> Traefik
+  Traefik -->|HTTP| S[NGINX ClusterIP Service]
   S --> N[NGINX Pod]
-  Original[Original HTTP Ingress remains] --> S
-  VM -->|Outbound only| NAT[OCI NAT Gateway]
+  VM -->|Egress| NAT[OCI NAT Gateway]
   NAT --> Internet((Internet))
 ```
 
@@ -56,6 +58,7 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 | **Ansible-managed SSH hardening** | **Deployed and remote login verified** | Four OpenSSH authentication settings applied; validation/reload handlers ran; new SSH session succeeded; [automation record](ansible/README.md) |
 | **Ansible unattended-upgrades hardening** | **Applied successfully** | Daily updates and timers configured; unattended reboot prevention changed; recap `ok=4 changed=1 failed=0`; [record](docs/05-security/ubuntu-automatic-updates.md) |
 | **Ansible auditd host auditing** | **Rules installed and active** | auditd deployed; seven active kernel watch rules; log rotation reviewed; [record](docs/05-security/ubuntu-auditd-hardening.md) |
+| **Cloudflare Access + Tunnel + WAF** | **Application delivery & WAF block verified** | `kube.sabl3.dev` authenticated to NGINX; custom `/.git/config` block attributed in Security Events; [record](docs/07-cloudflare/README.md) |
 
 ## Ansible automation
 
@@ -80,6 +83,8 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 - [Ansible SSH automation implementation](ansible/README.md)
 - [Ubuntu automatic updates Ansible deployment](docs/05-security/ubuntu-automatic-updates.md)
 - [Ubuntu auditd deployment and active-rule verification](docs/05-security/ubuntu-auditd-hardening.md)
+- [Cloudflare Access, Tunnel and WAF deployment](docs/07-cloudflare/README.md)
+- [Cloudflare validation evidence register](docs/07-cloudflare/evidence.md)
 - [Ubuntu rpcbind service hardening and redacted evidence](docs/05-security/ubuntu-rpcbind-hardening.md)
 - [OCI network history and troubleshooting](docs/02-oracle-cloud/networking.md)
 - [OCI SSH troubleshooting](docs/02-oracle-cloud/ssh-and-troubleshooting.md)
@@ -98,4 +103,4 @@ Previously committed proof remains under [screenshots/01-tailscale](screenshots/
 
 ## Project outcome
 
-The completed lab demonstrates a Kubernetes webserver hosted on OCI, private access through Tailscale, Traefik ingress routing, and HTTPS connectivity verified from a separate Windows client. Configuration examples and redacted verification evidence accompany the deployment notes.
+The lab demonstrates a Kubernetes webserver hosted on OCI, private administrative access through Tailscale, and authenticated application access through Cloudflare Access and Tunnel with selected WAF protections. Configuration examples and sanitized verification notes accompany the deployment documentation.

@@ -1,0 +1,10 @@
+# Cloudflare Custom WAF Rule — actual configuration shown in the lab (2026-12-02)
+# Rule name: Block Sensitive Configuration Files
+# Action: Block
+# Status in editor: Active
+# Scope: requests proxied through the sabl3.dev Cloudflare zone
+# Case-sensitive version observed in screenshot; no evidence of lower() variant being deployed.
+
+http.request.uri.path eq "/.env"
+or http.request.uri.path eq "/.git"
+or starts_with(http.request.uri.path, "/.git/")

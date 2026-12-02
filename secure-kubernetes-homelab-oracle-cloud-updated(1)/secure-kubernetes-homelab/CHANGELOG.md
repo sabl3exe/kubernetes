@@ -1,5 +1,17 @@
 # Change log
 
+## 2026-12-02 — Cloudflare Access, Tunnel, and WAF application security milestone
+
+- Activated `sabl3.dev` in Cloudflare and deployed the named `sabl3-k3s-webserver` Tunnel connector on the OCI Ubuntu host; Cloudflare reported connected.
+- Protected `kube.sabl3.dev` through a self-hosted `kube` Access application with the `Kubernetes Authorized Users` Allow policy, then routed the published application hostname through the Tunnel to `http://127.0.0.1:80`.
+- Verified the local Traefik/NGINX origin with `curl` (`HTTP/1.1 200 OK`), a browser Access login, and subsequent NGINX welcome page.
+- Observed Cloudflare Managed Free Ruleset active; enabled AI Labyrinth and Bot Fight Mode.
+- Deployed a custom WAF rule blocking `/.env`, `/.git` and `/.git/*` HTTP paths. A request to `/.git/config` produced a Cloudflare block page.
+- Expanded Security Event details attributed the block to `Custom rules` and `Block Sensitive Configuration Files`; captured as sanitized text with sensitive Cloudflare IDs omitted.
+- Documented the separation of **Tailscale private administration** from **Cloudflare-protected application access**; future hostnames require explicit routing and controls.
+- Added [Cloudflare architecture and deployment record](docs/07-cloudflare/README.md), [evidence register](docs/07-cloudflare/evidence.md), and [custom WAF expression](docs/07-cloudflare/waf-custom-rule.txt).
+- Connector-side `Protect with Access` enforcement and an unauthorized-email denial test are not independently verified in the supplied screenshots.
+
 ## 2026-11-30 — Linux auditd deployment and rule verification through Ansible
 
 - Deployed `auditd` to the OCI Ubuntu webserver using Ansible and managed a focused security watch-rule file.

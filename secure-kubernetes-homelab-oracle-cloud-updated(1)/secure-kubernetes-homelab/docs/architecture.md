@@ -41,3 +41,18 @@ The original VCN (`10.20.0.0/16`) and subnet (`10.20.1.0/24`) screenshots show a
 ## Verified HTTPS deployment
 
 Private HTTPS is demonstrated from Windows. [Phase 6](06-https-tls/README.md) documents the certificate, ingress routing, client verification, and resolution of the Tailscale Serve collision.
+
+## Cloudflare application delivery added — December 1–2, 2026
+
+The original administration and Tailscale connectivity model remains in place. A separate **public application path** was introduced for `kube.sabl3.dev`:
+
+```text
+Internet browser → Cloudflare proxy / Access / WAF → Cloudflare Tunnel
+               → 127.0.0.1:80 on OCI VM → Traefik → NGINX
+```
+
+Cloudflare Access prompted for sign-in; a successful authorized login delivered NGINX. A custom WAF rule denied a `/.git/config` probe and the Cloudflare event details identified the rule responsible. See [Cloudflare application-security documentation](07-cloudflare/README.md).
+
+**Design principle:** The Tailscale overlay remains the private administrative plane. The Cloudflare-proxied hostname is the application plane; Cloudflare does not receive SSH/K3s administrative interfaces via the documented Tunnel route. A local HTTP origin is used only between the host's `cloudflared` connector and the local Traefik endpoint. Tailscale requests do not traverse Cloudflare WAF.
+
+This entry records the intended separation and observed successful tests; it is not a comprehensive OCI inbound network/security-list audit.

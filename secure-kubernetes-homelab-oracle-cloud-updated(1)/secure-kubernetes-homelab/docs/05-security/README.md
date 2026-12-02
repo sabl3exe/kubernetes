@@ -16,6 +16,10 @@ This lab demonstrates fundamental security controls supporting a Kubernetes webs
 - Created a Kubernetes TLS Secret in the `webserver` namespace and configured Traefik HTTPS termination.
 - Verified encrypted HTTPS and the NGINX response from a separate Windows Tailscale client.
 
+## Cloudflare application security — December 2026
+
+A Cloudflare Tunnel and self-hosted Access application now deliver the NGINX webserver at `kube.sabl3.dev`. The Managed Free Ruleset is enabled and the custom rule blocking selected sensitive-file paths was shown firing in Security Events. The private Tailscale administrative path remains separate. [Cloudflare deployment record](../07-cloudflare/README.md).
+
 ## Security architecture
 
 Tailscale supplies the private networking overlay. OCI networking provides the outbound path through NAT. Kubernetes Services support application discovery, and Traefik handles ingress routing and HTTPS termination.
