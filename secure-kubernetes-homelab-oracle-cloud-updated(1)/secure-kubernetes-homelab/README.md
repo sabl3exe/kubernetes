@@ -2,9 +2,11 @@
 
 Hands-on infrastructure lab deployed on Oracle Cloud Infrastructure (OCI), using Tailscale for private access, K3s for Kubernetes orchestration, Traefik for ingress routing, and NGINX as a web workload. The focus is **deploying fundamental infrastructure and applying basic, demonstrable hardening measures**, with documented configuration and verification.
 
-> **Current documented state (2026-12-02):** Existing private Tailscale administration remains in place. Public application access was added at **`kube.sabl3.dev`** via Cloudflare Access and Tunnel to Traefik → NGINX. Email authentication and Independent MFA were validated through NGINX; a custom WAF block was attributed to its rule in Cloudflare Security Events. [Cloudflare deployment record](docs/07-cloudflare/README.md).
+> **Current documented state (2026-12-07):** Existing private Tailscale administration remains in place. Public application access was added at **`kube.sabl3.dev`** via Cloudflare Access and Tunnel to Traefik → NGINX. Email authentication and Independent MFA were validated through NGINX; a custom WAF block was attributed to its rule in Cloudflare Security Events. [Cloudflare deployment record](docs/07-cloudflare/README.md). Ingress and egress workload microsegmentation are now deployed and validated for the tested NGINX paths. [Microsegmentation milestone](docs/08-workload-microsegmentation/README.md).
 
 ## Verified foundational security measures
+
+- Implemented and validated NGINX ingress and default-deny egress NetworkPolicies, preserving authorized application delivery and restricting tested direct pod, API, DNS and external connections. [Workload microsegmentation](docs/08-workload-microsegmentation/README.md).
 
 - Enforced Cloudflare Independent MFA for the tested application flow; verified incorrect-code rejection and successful authentication through NGINX. [MFA implementation and validation](docs/07-cloudflare/independent-mfa.md).
 
@@ -30,8 +32,7 @@ flowchart LR
   Tunnel -->|127.0.0.1:80| Traefik[Traefik / OCI K3s]
   Admin[Approved admin devices] -->|Private Tailscale SSH| VM[OCI Ubuntu VM]
   VM --> Traefik
-  Traefik -->|HTTP| S[NGINX ClusterIP Service]
-  S --> N[NGINX Pod]
+  Traefik -->|HTTP TCP 8080 allowed| N[NGINX Pod: ingress and egress policies]
   VM -->|Egress| NAT[OCI NAT Gateway]
   NAT --> Internet((Internet))
 ```
@@ -63,6 +64,8 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 | **Cloudflare Access + Tunnel + WAF** | **Application delivery & WAF block verified** | `kube.sabl3.dev` authenticated to NGINX; custom `/.git/config` block attributed in Security Events; [record](docs/07-cloudflare/README.md) |
 | **Cloudflare Independent MFA** | **Positive and negative tests passed** | Invalid TOTP rejected; valid TOTP accepted; NGINX loaded; [record](docs/07-cloudflare/independent-mfa.md) |
 
+| **Workload microsegmentation** | **Ingress and egress validated** | Before/after connectivity tests, EndpointSlice and packet capture, corrected port 8080; [record](docs/08-workload-microsegmentation/validation.md) |
+
 ## Ansible automation
 
 - [SSH authentication hardening playbook](ansible/playbooks/harden-ssh.yml)
@@ -73,11 +76,18 @@ The NAT Gateway provides outbound connectivity, while Tailscale supplies the pri
 
 ## Reusable manifests
 
+- [NGINX ingress NetworkPolicy](manifests/network-policies/nginx-ingress-policy.yaml) — permits selected Traefik pods on TCP/8080.
+- [NGINX egress NetworkPolicy](manifests/network-policies/nginx-egress-policy.yaml) — default-deny new outbound connections for NGINX.
+
 - [NGINX Ingress (Traefik)](manifests/nginx-ingress.yaml) — observed wildcard-host HTTP `/` routing to `nginx-service:80`.
 - [HTTPS Ingress template](manifests/nginx-https-ingress.yaml.tpl) — requires variable expansion before applying; does not reveal hostname.
 - [NGINX ClusterIP Service](manifests/nginx-service.yaml) — sanitized declarative YAML from the observed live Service; port 80 forwards to targetPort 8080, selecting `app: nginx`. This manifest records the observed Service configuration.
 
 ## Documentation
+
+- [Zero Trust workload microsegmentation](docs/08-workload-microsegmentation/README.md)
+- [Security validation matrix](docs/08-workload-microsegmentation/validation.md)
+- [NetworkPolicy troubleshooting and remediation](docs/08-workload-microsegmentation/troubleshooting.md)
 
 - [Architecture and migration decisions](docs/architecture.md)
 - [Tailscale deployment](docs/01-tailscale/README.md)

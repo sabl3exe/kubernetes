@@ -1,5 +1,13 @@
 # Change log
 
+## 2026-12-07 — Kubernetes workload microsegmentation
+
+- Inventoried workloads, services, namespaces, labels, EndpointSlices and kube-router enforcement chains.
+- Established direct pod ingress and NGINX egress connectivity baselines.
+- Deployed workload-scoped ingress and default-deny egress NetworkPolicies; corrected the ingress destination to TCP/8080 after packet capture and controlled rollback.
+- Verified ordinary pod direct ingress refusal, failed NGINX API, Traefik, DNS and external connection tests, and operator-confirmed protected application availability.
+- Added [implementation](docs/08-workload-microsegmentation/README.md), [validation](docs/08-workload-microsegmentation/validation.md), [troubleshooting](docs/08-workload-microsegmentation/troubleshooting.md) and reusable policy manifests.
+
 ## 2026-12-02 — Cloudflare Independent MFA enforcement
 
 - Configured organization-level authenticators and scoped enforcement to the protected application flow.

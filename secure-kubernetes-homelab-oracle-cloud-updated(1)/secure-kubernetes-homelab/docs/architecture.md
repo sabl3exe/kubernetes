@@ -56,3 +56,7 @@ Cloudflare Access prompted for sign-in; a successful authorized login delivered 
 **Design principle:** The Tailscale overlay remains the private administrative plane. The Cloudflare-proxied hostname is the application plane; Cloudflare does not receive SSH/K3s administrative interfaces via the documented Tunnel route. A local HTTP origin is used only between the host's `cloudflared` connector and the local Traefik endpoint. Tailscale requests do not traverse Cloudflare WAF.
 
 This entry records the intended separation and observed successful tests; it is not a comprehensive OCI inbound network/security-list audit.
+
+## Workload microsegmentation — December 7, 2026
+
+NGINX now has a workload-scoped ingress policy authorizing Traefik in kube-system on TCP/8080 and a default-deny egress policy. Direct pod ingress and selected outbound paths were tested before and after enforcement. Protected Cloudflare application delivery remained functional. See [implementation and validation](08-workload-microsegmentation/README.md).

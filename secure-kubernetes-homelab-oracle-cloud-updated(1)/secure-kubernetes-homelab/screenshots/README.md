@@ -10,3 +10,5 @@ Screenshots are published only after identifying hostnames, prompts, IP addresse
 - [Cloudflare Access/Tunnel/WAF evidence register (sanitized text)](../docs/07-cloudflare/evidence.md)
 
 Phase 6 also includes sanitized command transcripts for Windows HTTPS, certificate fingerprint equivalence and Tailscale Serve reset. See [unified Phase 6 documentation](../docs/06-https-tls/README.md). Original screenshots are not committed.
+
+- [December 7 workload microsegmentation evidence register (sanitized text)](../docs/08-workload-microsegmentation/validation.md)
